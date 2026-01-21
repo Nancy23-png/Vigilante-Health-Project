@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigilante Health - Comprehensive Health Risk Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #888;
+            font-size: 0.95em;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .prakriti-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .prakriti-option {
+            text-align: center;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .prakriti-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .prakriti-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Enhanced Result Styles */
+        .result {
+            margin-top: 30px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card.low-risk {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 5px solid #28a745;
+        }
+
+        .result-card.medium-risk {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 5px solid #ffc107;
+        }
+
+        .result-card.high-risk {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left: 5px solid #dc3545;
+        }
+
+        .risk-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .risk-icon {
+            font-size: 3em;
+        }
+
+        .risk-title-section {
+            flex: 1;
+        }
+
+        .risk-title {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .risk-subtitle {
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+
+        .confidence-section {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .confidence-label {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 35px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            transition: width 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .risk-explanation {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .risk-explanation h3 {
+            font-size: 1.3em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .risk-explanation p {
+            line-height: 1.8;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .risk-explanation ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .risk-explanation li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .parameter-analysis {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .parameter-analysis h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .parameter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+        }
+
+        .parameter-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .parameter-status {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .parameter-status.normal {
+            background: #28a745;
+            color: white;
+        }
+
+        .parameter-status.warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .parameter-status.critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .recommendations {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .recommendations h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendation-icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+
+        .recommendation-text {
+            flex: 1;
+            line-height: 1.6;
+        }
+
+        .error-result {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .prakriti-group {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .risk-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .parameter-item {
+                flex-direction: column;
+                align-items: start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Vigilante Health</h1>
+            <p class="subtitle">Comprehensive Health Risk Assessment System</p>
+            <p class="description">
+                Assess your risk for cardiovascular complications, respiratory issues, and overall health deterioration 
+                based on vital signs, lifestyle factors, and Ayurvedic body type (Prakriti).
+            </p>
+        </div>
+
+        <form id="healthForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="HR_mean">Heart Rate Mean (bpm)</label>
+                    <input type="number" id="HR_mean" name="HR_mean" step="0.1" min="40" max="120" value="70" required>
+                    <div class="info-text">Normal: 60-100 bpm</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="HR_std">Heart Rate Variability (Std Dev)</label>
+                    <input type="number" id="HR_std" name="HR_std" step="0.1" min="0" max="20" value="3.2" required>
+                    <div class="info-text">Lower variability may indicate stress</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="BP_sys">Systolic Blood Pressure (mmHg)</label>
+                    <input type="number" id="BP_sys" name="BP_sys" step="0.1" min="80" max="200" value="120" required>
+                    <div class="info-text">Normal: 90-120 mmHg | High: >140 mmHg</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="SpO2">Blood Oxygen Saturation (%)</label>
+                    <input type="number" id="SpO2" name="SpO2" step="0.1" min="85" max="100" value="97" required>
+                    <div class="info-text">Normal: 95-100% | Low: <95% indicates respiratory issues</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Temp">Body Temperature (°C)</label>
+                    <input type="number" id="Temp" name="Temp" step="0.1" min="35" max="40" value="36.6" required>
+                    <div class="info-text">Normal: 36.1-37.2°C | Fever: >37.5°C</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="Sleep_hours">Sleep Hours (per day)</label>
+                    <input type="number" id="Sleep_hours" name="Sleep_hours" step="0.1" min="0" max="24" value="7" required>
+                    <div class="info-text">Recommended: 7-9 hours | Poor sleep affects overall health</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="Activity_level">Physical Activity Level</label>
+                <input type="number" id="Activity_level" name="Activity_level" step="0.1" value="0.5" required>
+                <div class="info-text">Range: -2 (sedentary) to +2 (very active)</div>
+            </div>
+
+            <div class="form-group">
+                <label>Ayurvedic Body Type (Prakriti)</label>
+                <div class="prakriti-group">
+                    <div class="prakriti-option" onclick="selectPrakriti('V', this)">
+                        <input type="radio" name="prakriti" value="V" id="prakriti_V" required>
+                        <label for="prakriti_V" style="cursor: pointer; margin: 0;">Vata (V)</label>
+                    </div>
+                    <div class="prakriti-option" onclick="selectPrakriti('P', this)">
+                        <input type="radio" name="prakriti" value="P" id="prakriti_P" required>
+                        <label for="prakriti_P" style="cursor: pointer; margin: 0;">Pitta (P)</label>
+                    </div>
+                    <div class="prakriti-option" onclick="selectPrakriti('K', this)">
+                        <input type="radio" name="prakriti" value="K" id="prakriti_K" required>
+                        <label for="prakriti_K" style="cursor: pointer; margin: 0;">Kapha (K)</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">🔍 Assess Health Risk</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #667eea; font-weight: 600;">Analyzing your health parameters...</p>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function selectPrakriti(type, element) {
+            document.querySelectorAll('.prakriti-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            if (element) {
+                element.classList.add('selected');
+            }
+            document.getElementById(`prakriti_${type}`).checked = true;
+        }
+
+        function analyzeParameter(name, value, normalRange) {
+            const [min, max] = normalRange;
+            if (value >= min && value <= max) {
+                return { status: 'normal', label: 'Normal' };
+            } else if (value < min * 0.9 || value > max * 1.1) {
+                return { status: 'critical', label: 'Critical' };
+            } else {
+                return { status: 'warning', label: 'Warning' };
+            }
+        }
+
+        function getRiskDetails(riskLevel, confidence, data) {
+            const riskData = {
+                0: {
+                    icon: '✅',
+                    title: 'Low Health Risk',
+                    subtitle: 'Minimal Risk of Health Complications',
+                    color: '#28a745',
+                    bgClass: 'low-risk',
+                    explanation: {
+                        title: 'What This Means',
+                        content: `Your health parameters indicate a <strong>low risk</strong> for developing serious health complications. 
+                        This assessment evaluates your risk for cardiovascular diseases (heart attack, stroke, hypertension), 
+                        respiratory problems, metabolic disorders, and general health deterioration.`,
+                        details: [
+                            'Your vital signs are within healthy ranges',
+                            'Low probability of cardiovascular complications',
+                            'Respiratory function appears normal',
+                            'Lifestyle factors are supportive of good health'
+                        ]
+                    },
+                    recommendations: [
+                        { icon: '💪', text: 'Maintain your current healthy lifestyle and regular exercise routine' },
+                        { icon: '🥗', text: 'Continue with a balanced diet rich in fruits, vegetables, and whole grains' },
+                        { icon: '😴', text: 'Keep maintaining adequate sleep (7-9 hours) for optimal health' },
+                        { icon: '📅', text: 'Schedule regular health check-ups (annual physical exams recommended)' },
+                        { icon: '🧘', text: 'Continue stress management practices to maintain low risk levels' }
+                    ]
+                },
+                1: {
+                    icon: '⚠️',
+                    title: 'Medium Health Risk',
+                    subtitle: 'Moderate Risk - Attention Needed',
+                    color: '#ffc107',
+                    bgClass: 'medium-risk',
+                    explanation: {
+                        title: 'What This Means',
+                        content: `Your health parameters indicate a <strong>medium risk</strong> for developing health complications. 
+                        This means you have an elevated but manageable risk for cardiovascular issues, respiratory problems, 
+                        or metabolic disorders. Some of your vital signs or lifestyle factors may need attention.`,
+                        details: [
+                            'Some vital signs are outside optimal ranges',
+                            'Moderate risk of cardiovascular complications',
+                            'Potential respiratory or metabolic concerns',
+                            'Lifestyle modifications recommended'
+                        ]
+                    },
+                    recommendations: [
+                        { icon: '🏥', text: 'Schedule a consultation with your healthcare provider within 1-2 months' },
+                        { icon: '📊', text: 'Monitor your blood pressure, heart rate, and oxygen levels regularly' },
+                        { icon: '🥗', text: 'Adopt a heart-healthy diet: reduce sodium, increase fiber, limit processed foods' },
+                        { icon: '🚶', text: 'Increase physical activity: aim for 150 minutes of moderate exercise per week' },
+                        { icon: '😴', text: 'Improve sleep quality: maintain consistent sleep schedule, 7-9 hours nightly' },
+                        { icon: '🧘', text: 'Practice stress reduction techniques: meditation, yoga, or deep breathing exercises' },
+                        { icon: '🚭', text: 'If you smoke, consider cessation programs; limit alcohol consumption' }
+                    ]
+                },
+                2: {
+                    icon: '🚨',
+                    title: 'High Health Risk',
+                    subtitle: 'Elevated Risk - Immediate Attention Recommended',
+                    color: '#dc3545',
+                    bgClass: 'high-risk',
+                    explanation: {
+                        title: 'What This Means',
+                        content: `Your health parameters indicate a <strong>high risk</strong> for developing serious health complications. 
+                        This assessment suggests elevated risk for cardiovascular diseases (including heart attack, stroke, 
+                        arrhythmias), respiratory failure, severe metabolic disorders, or other life-threatening conditions. 
+                        Immediate medical attention and lifestyle intervention are strongly recommended.`,
+                        details: [
+                            'Multiple vital signs are concerning or outside normal ranges',
+                            'High probability of cardiovascular complications',
+                            'Potential for respiratory or metabolic emergencies',
+                            'Urgent lifestyle and medical intervention needed'
+                        ]
+                    },
+                    recommendations: [
+                        { icon: '🏥', text: 'Schedule an immediate consultation with your healthcare provider (within 1 week)' },
+                        { icon: '📞', text: 'If experiencing chest pain, shortness of breath, or severe symptoms, seek emergency care' },
+                        { icon: '💊', text: 'Follow prescribed medications strictly and discuss any concerns with your doctor' },
+                        { icon: '📊', text: 'Daily monitoring of blood pressure, heart rate, and oxygen saturation recommended' },
+                        { icon: '🥗', text: 'Immediate dietary changes: low-sodium, heart-healthy diet under medical supervision' },
+                        { icon: '🚶', text: 'Begin a supervised exercise program - consult your doctor before starting' },
+                        { icon: '😴', text: 'Prioritize sleep hygiene: address sleep disorders, aim for 7-9 hours quality sleep' },
+                        { icon: '🚭', text: 'Eliminate smoking immediately; reduce or eliminate alcohol consumption' },
+                        { icon: '🧘', text: 'Implement stress management: consider counseling or stress reduction programs' }
+                    ]
+                }
+            };
+
+            return riskData[riskLevel] || riskData[0];
+        }
+
+        function analyzeHealthParameters(data) {
+            const analyses = [];
+            
+            // Heart Rate
+            const hrAnalysis = analyzeParameter('Heart Rate', data.HR_mean, [60, 100]);
+            analyses.push({
+                name: 'Heart Rate',
+                value: `${data.HR_mean.toFixed(1)} bpm`,
+                ...hrAnalysis
+            });
+
+            // Blood Pressure
+            const bpAnalysis = analyzeParameter('Blood Pressure', data.BP_sys, [90, 120]);
+            analyses.push({
+                name: 'Systolic BP',
+                value: `${data.BP_sys.toFixed(1)} mmHg`,
+                ...bpAnalysis
+            });
+
+            // Oxygen Saturation
+            const spo2Analysis = analyzeParameter('Oxygen Saturation', data.SpO2, [95, 100]);
+            analyses.push({
+                name: 'Oxygen (SpO2)',
+                value: `${data.SpO2.toFixed(1)}%`,
+                ...spo2Analysis
+            });
+
+            // Temperature
+            const tempAnalysis = analyzeParameter('Temperature', data.Temp, [36.1, 37.2]);
+            analyses.push({
+                name: 'Body Temperature',
+                value: `${data.Temp.toFixed(1)}°C`,
+                ...tempAnalysis
+            });
+
+            // Sleep
+            const sleepAnalysis = analyzeParameter('Sleep', data.Sleep_hours, [7, 9]);
+            analyses.push({
+                name: 'Sleep Duration',
+                value: `${data.Sleep_hours.toFixed(1)} hours`,
+                ...sleepAnalysis
+            });
+
+            return analyses;
+        }
+
+        document.getElementById('healthForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            result.innerHTML = '';
+            result.classList.remove('show');
+            
+            loading.classList.add('show');
+            submitBtn.disabled = true;
+            
+            const formData = new FormData(e.target);
+            const prakriti = formData.get('prakriti');
+            
+            const data = {
+                HR_mean: parseFloat(formData.get('HR_mean')),
+                HR_std: parseFloat(formData.get('HR_std')),
+                BP_sys: parseFloat(formData.get('BP_sys')),
+                SpO2: parseFloat(formData.get('SpO2')),
+                Temp: parseFloat(formData.get('Temp')),
+                Sleep_hours: parseFloat(formData.get('Sleep_hours')),
+                Activity_level: parseFloat(formData.get('Activity_level')),
+                prakriti_V: prakriti === 'V' ? 1 : 0,
+                prakriti_P: prakriti === 'P' ? 1 : 0,
+                prakriti_K: prakriti === 'K' ? 1 : 0
+            };
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const responseData = await response.json();
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+                
+                if (!response.ok) {
+                    throw new Error(responseData.error || 'Prediction failed');
+                }
+                
+                const riskLevel = responseData.prediction;
+                const confidence = (responseData.confidence * 100).toFixed(1);
+                const riskDetails = getRiskDetails(riskLevel, confidence, data);
+                const parameterAnalysis = analyzeHealthParameters(data);
+                
+                // Build confidence bar color based on risk
+                const confidenceColors = {
+                    0: 'linear-gradient(90deg, #28a745, #20c997)',
+                    1: 'linear-gradient(90deg, #ffc107, #ff9800)',
+                    2: 'linear-gradient(90deg, #dc3545, #c82333)'
+                };
+                
+                let html = `
+                    <div class="result-card ${riskDetails.bgClass}">
+                        <div class="risk-header">
+                            <div class="risk-icon">${riskDetails.icon}</div>
+                            <div class="risk-title-section">
+                                <div class="risk-title" style="color: ${riskDetails.color}">
+                                    ${riskDetails.title}
+                                </div>
+                                <div class="risk-subtitle">${riskDetails.subtitle}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="confidence-section">
+                            <div class="confidence-label">Model Confidence: ${confidence}%</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${confidence}%; background: ${confidenceColors[riskLevel]}">
+                                    ${confidence}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="risk-explanation">
+                        <h3>📋 ${riskDetails.explanation.title}</h3>
+                        <p>${riskDetails.explanation.content}</p>
+                        <ul>
+                            ${riskDetails.explanation.details.map(detail => `<li>${detail}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="parameter-analysis">
+                        <h3>📊 Health Parameter Analysis</h3>
+                        ${parameterAnalysis.map(param => `
+                            <div class="parameter-item">
+                                <span class="parameter-name">${param.name}</span>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span>${param.value}</span>
+                                    <span class="parameter-status ${param.status}">${param.label}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3>💡 Recommended Actions</h3>
+                        ${riskDetails.recommendations.map(rec => `
+                            <div class="recommendation-item">
+                                <span class="recommendation-icon">${rec.icon}</span>
+                                <span class="recommendation-text">${rec.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                result.innerHTML = html;
+                result.classList.add('show');
+                
+                // Animate confidence bar
+                setTimeout(() => {
+                    const fill = result.querySelector('.confidence-fill');
+                    if (fill) {
+                        fill.style.width = confidence + '%';
+                    }
+                }, 100);
+                
+            } catch (error) {
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+                
+                result.innerHTML = `
+                    <div class="error-result">
+                        <h3>❌ Error</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+                result.classList.add('show');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', function() {
+            const pittaOption = document.querySelector('.prakriti-option:nth-child(2)');
+            selectPrakriti('P', pittaOption);
+        });
+    </script>
+</body>
+</html>

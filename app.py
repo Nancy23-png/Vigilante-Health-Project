@@ -1,8 +1,9 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 import pickle
 import numpy as np
+import os
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='.')
 
 MODEL_FILE = 'rf_model.pkl'
 
@@ -16,6 +17,10 @@ try:
     model, features = load_model()
 except Exception as e:
     print('Model not found. Run train_model.py first to create rf_model.pkl')
+
+@app.route('/', methods=['GET'])
+def index():
+    return render_template('index.html')
 
 @app.route('/predict', methods=['POST'])
 def predict():
